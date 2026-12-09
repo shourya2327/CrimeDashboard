@@ -43,16 +43,28 @@ window.AppMap = (() => {
     if (labelEl) labelEl.textContent = text;
   }
 
+  let googleAuthFailed = false;
+
   function loadGoogleMapsSDK(key) {
-    if (!key) return Promise.resolve(false);
+    if (!key || googleAuthFailed) return Promise.resolve(false);
     if (window.google && window.google.maps) return Promise.resolve(true);
     if (googleLoadPromise) return googleLoadPromise;
+
+    window.gm_authFailure = () => {
+      googleAuthFailed = true;
+      googleMap = null;
+      const container = document.getElementById("hotspot-map-canvas");
+      if (container && typeof window.L !== "undefined") {
+        leafletMap = null;
+        renderLeafletMap(container, lastHotspots);
+      }
+    };
 
     googleLoadPromise = new Promise((resolve) => {
       const script = document.createElement("script");
       script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}`;
       script.async = true;
-      script.onload = () => resolve(Boolean(window.google && window.google.maps));
+      script.onload = () => resolve(Boolean(window.google && window.google.maps) && !googleAuthFailed);
       script.onerror = () => resolve(false);
       document.head.appendChild(script);
     });
@@ -190,6 +202,37 @@ window.AppMap = (() => {
     });
   }
 
+  function renderLeafletMap(container, hotspots) {
+    if (!leafletMap) {
+      container.innerHTML = "";
+      leafletMap = window.L.map(container, { zoomControl: true }).setView([21.5, 78.9], 5);
+      markerLayer = window.L.layerGroup().addTo(leafletMap);
+      applyTileLayer(currentLayerMode);
+    }
+    setTimeout(() => leafletMap.invalidateSize(), 120);
+    markerLayer.clearLayers();
+
+    hotspots.forEach((h) => {
+      const col = riskColor(h.risk_level);
+      const marker = window.L.circleMarker([h.latitude, h.longitude], {
+        radius: Math.max(8, Math.min(22, h.risk_score / 4.4)),
+        color: "#F5F5F5",
+        fillColor: col,
+        fillOpacity: 0.78,
+        weight: 1.8,
+      }).bindPopup(`
+        <div style="min-width:170px;">
+          <strong style="font-size:14px; color:#F5F5F5;">${h.city}, ${h.state}</strong><br/>
+          <span>Total Crimes: <b>${h.total_crimes.toLocaleString()}</b></span><br/>
+          <span>Risk Score: <b>${h.risk_score}/100 (${h.risk_level})</b></span><br/>
+          <span>Top Offense: <b>${h.dominant_category}</b></span><br/>
+          <span>Clearance: <b>${h.avg_clearance}%</b></span>
+        </div>
+      `);
+      marker.addTo(markerLayer);
+    });
+  }
+
   async function render(filters) {
     const [data, cfg] = await Promise.all([
       window.AppAPI.getHotspots(filters),
@@ -202,41 +245,14 @@ window.AppMap = (() => {
     const container = document.getElementById("hotspot-map-canvas");
 
     let googleReady = false;
-    if (googleApiKey) {
+    if (googleApiKey && !googleAuthFailed) {
       googleReady = await loadGoogleMapsSDK(googleApiKey);
     }
 
-    if (googleReady) {
+    if (googleReady && !googleAuthFailed) {
       renderGoogleMap(container, hotspots);
     } else if (typeof window.L !== "undefined") {
-      if (!leafletMap) {
-        container.innerHTML = "";
-        leafletMap = window.L.map(container, { zoomControl: true }).setView([21.5, 78.9], 5);
-        markerLayer = window.L.layerGroup().addTo(leafletMap);
-        applyTileLayer(currentLayerMode);
-      }
-      setTimeout(() => leafletMap.invalidateSize(), 120);
-      markerLayer.clearLayers();
-
-      hotspots.forEach((h) => {
-        const col = riskColor(h.risk_level);
-        const marker = window.L.circleMarker([h.latitude, h.longitude], {
-          radius: Math.max(8, Math.min(22, h.risk_score / 4.4)),
-          color: "#F5F5F5",
-          fillColor: col,
-          fillOpacity: 0.78,
-          weight: 1.8,
-        }).bindPopup(`
-          <div style="min-width:170px;">
-            <strong style="font-size:14px; color:#F5F5F5;">${h.city}, ${h.state}</strong><br/>
-            <span>Total Crimes: <b>${h.total_crimes.toLocaleString()}</b></span><br/>
-            <span>Risk Score: <b>${h.risk_score}/100 (${h.risk_level})</b></span><br/>
-            <span>Top Offense: <b>${h.dominant_category}</b></span><br/>
-            <span>Clearance: <b>${h.avg_clearance}%</b></span>
-          </div>
-        `);
-        marker.addTo(markerLayer);
-      });
+      renderLeafletMap(container, hotspots);
     } else {
       renderSVGFallback(container, hotspots);
     }
