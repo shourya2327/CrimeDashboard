@@ -1,0 +1,75 @@
+@media (max-width: 1180px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .charts-two-col,
+  .charts-equal-col,
+  .analytics-grid,
+  .prediction-layout,
+  .map-layout,
+  .upload-layout {
+    grid-template-columns: 1fr;
+  }
+  .global-filter-bar {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 920px) {
+  .login-screen {
+    grid-template-columns: 1fr;
+  }
+  .login-hero-panel {
+    display: none;
+  }
+  .nav-center {
+    display: none;
+  }
+  .sidebar-menubar {
+    transform: translateX(-100%);
+    width: var(--sidebar-width);
+  }
+  body.mobile-menu-open .sidebar-menubar {
+    transform: translateX(0);
+  }
+  .main-content,
+  .app-footer,
+  body.sidebar-collapsed .main-content,
+  body.sidebar-collapsed .app-footer {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .main-content {
+    padding: 16px 14px 28px;
+  }
+  .kpi-grid,
+  .global-filter-bar,
+  .prediction-result-hero,
+  .model-metrics-strip,
+  .report-summary-strip {
+    grid-template-columns: 1fr;
+  }
+  .live-status-pill {
+    display: none;
+  }
+}
+
+@media print {
+  .top-navbar,
+  .sidebar-menubar,
+  .global-filter-bar,
+  .app-footer,
+  .no-print {
+    display: none !important;
+  }
+  .main-content {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

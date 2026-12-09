@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGIS CrimeViz | Smart Crime Data Visualization Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Modular Project Stylesheets -->
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/navbar.css" />
+  <link rel="stylesheet" href="/css/sidebar.css" />
+  <link rel="stylesheet" href="/css/login.css" />
+  <link rel="stylesheet" href="/css/cards.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/analytics.css" />
+  <link rel="stylesheet" href="/css/prediction.css" />
+  <link rel="stylesheet" href="/css/map.css" />
+  <link rel="stylesheet" href="/css/upload.css" />
+  <link rel="stylesheet" href="/css/reports.css" />
+  <link rel="stylesheet" href="/css/tables.css" />
+  <link rel="stylesheet" href="/css/forms.css" />
+  <link rel="stylesheet" href="/css/footer.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <!-- LOGIN / REGISTER PORTAL -->
+  <section id="login-screen" class="login-screen">
+    <div class="login-hero-panel">
+      <div class="login-brand-row">
+        <div class="login-brand-badge">AC</div>
+        <div>
+          <strong style="font-size:1.12rem; display:block; color:var(--text-primary);">AEGIS CrimeViz</strong>
+          <span style="font-size:0.75rem; color:var(--accent-teal); letter-spacing:0.06em; text-transform:uppercase;">
+            Smart Crime Intelligence Platform
+          </span>
+        </div>
+      </div>
+
+      <div class="login-hero-copy">
+        <h1>Smart Crime Data Visualization &amp; Prediction</h1>
+        <p>
+          Interactive crime intelligence built for law enforcement, analysts, and civic planners.
+          Explore spatial hotspots, multi-year trends, and predictive risk forecasts
+          in a unified command interface.
+        </p>
+
+        <div class="login-feature-pills">
+          <div class="login-feature-item">
+            <div class="login-feature-icon">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+            </div>
+            <div>
+              <strong>Trend Analytics</strong>
+              <small>Monthly &amp; yearly pattern insights</small>
+            </div>
+          </div>
+          <div class="login-feature-item">
+            <div class="login-feature-icon">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+            </div>
+            <div>
+              <strong>Hotspot Mapping</strong>
+              <small>City-level spatial risk intensity</small>
+            </div>
+          </div>
+          <div class="login-feature-item">
+            <div class="login-feature-icon">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <div>
+              <strong>ML Forecasting</strong>
+              <small>Predictive count &amp; risk scoring</small>
+            </div>
+          </div>
+          <div class="login-feature-item">
+            <div class="login-feature-icon">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg>
+            </div>
+            <div>
+              <strong>CSV &amp; Reports</strong>
+              <small>Import datasets &amp; export briefs</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-form-panel">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" id="tab-signin" class="auth-tab-btn active">Sign In</button>
+          <button type="button" id="tab-register" class="auth-tab-btn">Create Account</button>
+        </div>
+
+        <div class="auth-header">
+          <h2 id="auth-heading">Welcome Back</h2>
+          <p id="auth-subtext">Sign in to access the crime analytics dashboard and forecasting workspace.</p>
+        </div>
+
+        <form id="auth-form" novalidate>
+          <div id="register-only-fields" class="hidden">
+            <div class="form-group">
+              <label for="auth-fullname">Full Name</label>
+              <input id="auth-fullname" class="form-control" type="text" placeholder="e.g. Priya Nair" />
+            </div>
+            <div class="form-group">
+              <label for="auth-department">Department / Unit</label>
+              <input id="auth-department" class="form-control" type="text" placeholder="e.g. Predictive Intelligence Unit" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Access Role</label>
+            <div class="role-selector-grid" id="role-selector">
+              <button type="button" class="role-chip active" data-role="Analyst">Analyst</button>
+              <button type="button" class="role-chip" data-role="Police">Police</button>
+              <button type="button" class="role-chip" data-role="Administrator">Admin</button>
+              <button type="button" class="role-chip" data-role="Citizen">Citizen</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="auth-email">Email Address</label>
+            <input id="auth-email" class="form-control" type="email" placeholder="analyst@smartcrime.in" required />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-password">Password</label>
+            <div class="password-input-wrap">
+              <input id="auth-password" class="form-control" type="password" placeholder="Enter password" required />
+              <button type="button" id="toggle-password-btn" class="password-toggle-btn">Show</button>
+            </div>
+          </div>
+
+          <div id="auth-error-box" class="auth-error-box hidden"></div>
+
+          <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-full">
+            Sign In to Dashboard
+          </button>
+        </form>
+
+        <div class="demo-accounts-box">
+          <p>Demo Login Options</p>
+          <div class="demo-btn-row">
+            <button type="button" class="demo-fill-btn" data-email="analyst@smartcrime.in" data-pass="Analyst@123" data-role="Analyst">
+              Analyst Account<br><small>analyst@smartcrime.in</small>
+            </button>
+            <button type="button" class="demo-fill-btn" data-email="admin@smartcrime.in" data-pass="Admin@123" data-role="Administrator">
+              Admin Account<br><small>admin@smartcrime.in</small>
+            </button>
+            <button type="button" class="demo-fill-btn" data-email="officer@smartcrime.in" data-pass="Police@123" data-role="Police">
+              Police Account<br><small>officer@smartcrime.in</small>
+            </button>
+            <button type="button" class="demo-fill-btn" data-email="citizen@smartcrime.in" data-pass="Citizen@123" data-role="Citizen">
+              Citizen Account<br><small>citizen@smartcrime.in</small>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTHENTICATED APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-navbar">
+      <div class="nav-left">
+        <button type="button" id="sidebar-toggle-btn" class="menu-toggle-btn" title="Toggle Menubar">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <a href="#dashboard" class="nav-brand" id="brand-home-link">
+          <div class="brand-orb">AC</div>
+          <div class="brand-meta">
+            <span class="brand-title">AEGIS CrimeViz</span>
+            <span class="brand-sub">Crime Intelligence</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="nav-center">
+        <div class="nav-search-box">
+          <span class="nav-search-icon">
+            <svg class="icon-svg" style="width:15px; height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input id="global-search-input" type="search" placeholder="Search city, state, or crime category..." />
+        </div>
+        <div class="nav-quick-links">
+          <button type="button" class="nav-quick-btn active" data-nav="dashboard">Overview</button>
+          <button type="button" class="nav-quick-btn" data-nav="analytics">Trends</button>
+          <button type="button" class="nav-quick-btn" data-nav="map">Hotspots</button>
+          <button type="button" class="nav-quick-btn" data-nav="prediction">Forecast</button>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <div class="live-status-pill" id="ml-status-pill">
+          <span class="pulse-dot"></span>
+          <span>Model Active</span>
+        </div>
+
+        <button type="button" id="alerts-bell-btn" class="nav-icon-btn" title="High-Risk City Alerts">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="nav-badge-count" id="alert-badge-count">3</span>
+        </button>
+
+        <div class="user-menu-wrapper">
+          <button type="button" id="user-menu-btn" class="user-pill-btn">
+            <div class="user-avatar" id="nav-user-avatar">PN</div>
+            <div class="user-pill-info">
+              <span class="user-pill-name" id="nav-user-name">Priya Nair</span>
+              <span class="user-pill-role" id="nav-user-role">Analyst</span>
+            </div>
+            <svg style="width:14px; height:14px; color:var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+
+          <div id="user-dropdown" class="user-dropdown hidden">
+            <div class="dropdown-header">
+              <strong id="dropdown-user-name">Priya Nair</strong>
+              <span id="dropdown-user-dept">Predictive Intelligence Unit</span>
+            </div>
+            <button type="button" class="dropdown-item" data-nav="entry">Add Crime Entry</button>
+            <button type="button" class="dropdown-item" data-nav="upload">Upload CSV Dataset</button>
+            <button type="button" class="dropdown-item" data-nav="reports">Export Reports</button>
+            <button type="button" class="dropdown-item danger" id="logout-btn">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-workspace">
+      <!-- SIDEBAR MENUBAR -->
+      <aside class="sidebar-menubar" id="sidebar-menubar">
+        <div class="menubar-groups">
+          <div>
+            <div class="menu-group-label">Command Center</div>
+            <ul class="menu-list">
+              <li>
+                <button type="button" class="menu-item-btn active" data-nav="dashboard">
+                  <span class="menu-icon">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                  </span>
+                  <span class="menu-label">Dashboard</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-item-btn" data-nav="analytics">
+                  <span class="menu-icon">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+                  </span>
+                  <span class="menu-label">Crime Analytics</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="menu-group-label">Intelligence</div>
+            <ul class="menu-list">
+              <li>
+                <button type="button" class="menu-item-btn" data-nav="map">
+                  <span class="menu-icon">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+                  </span>
+                  <span class="menu-label">Hotspot Map</span>
+                  <span class="menu-tag">Live</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-item-btn" data-nav="prediction">
+                  <span class="menu-icon">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  </span>
+                  <span class="menu-label">Crime Prediction</span>
+                  <span class="menu-tag">Forecast</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="menu-group-label">Data &amp; Export</div>
+            <ul class="menu-list">
+              <li>
+                <button type="button" class="menu-item-btn" data-nav="entry">
+                  <span class="menu-icon">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                  </span>
+                  <span class="menu-label">New Crime Entry</span>
+                  <span class="menu-tag">Add</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-item-btn" data-nav="upload">
+                  <span class="menu-icon">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </span>
+                  <span class="menu-label">CSV Upload</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-item-btn" data-nav="reports">
+                  <span class="menu-icon">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                  </span>
+                  <span class="menu-label">Reports &amp; Export</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sidebar-footer-box">
+          <div class="sidebar-ml-card">
+            <h4>
+              <span>Forecasting Model</span>
+              <span style="color:var(--accent-green);">●</span>
+            </h4>
+            <p>Regression and risk classification active on crime records.</p>
+            <div class="ml-mini-metrics">
+              <div class="ml-mini-pill">
+                <span>R² Score</span>
+                <strong id="sidebar-r2">--</strong>
+              </div>
+              <div class="ml-mini-pill">
+                <span>Accuracy</span>
+                <strong id="sidebar-acc">--</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main-content">
+        <!-- GLOBAL FILTER STRIP -->
+        <section class="global-filter-bar no-print" id="global-filter-bar">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-state">State</label>
+            <select id="filter-state" class="form-control">
+              <option value="All">All States</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-city">City</label>
+            <select id="filter-city" class="form-control">
+              <option value="All">All Cities</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-category">Crime Category</label>
+            <select id="filter-category" class="form-control">
+              <option value="All">All Categories</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-year">Year</label>
+            <select id="filter-year" class="form-control">
+              <option value="">All Years</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-severity">Severity</label>
+            <select id="filter-severity" class="form-control">
+              <option value="All">All Severities</option>
+            </select>
+          </div>
+          <button type="button" id="reset-filters-btn" class="btn btn-secondary">Reset Filters</button>
+        </section>
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="dashboard-hero-banner">
+            <div>
+              <h2>Crime Intelligence Overview</h2>
+              <p id="dashboard-scope-text">Multi-state crime telemetry, hotspot alerts, and forecast projections.</p>
+            </div>
+            <div class="dashboard-hero-actions">
+              <button type="button" class="btn btn-secondary" data-nav="entry">+ Add Crime Entry</button>
+              <button type="button" class="btn btn-secondary" data-nav="map">Open Hotspot Map</button>
+              <button type="button" class="btn btn-primary" data-nav="prediction">Run Forecast</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Crime Cases</span>
+                <span class="kpi-icon">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpi-total-crimes">--</div>
+              <div class="kpi-sub" id="kpi-yoy-growth">Loading YoY trend...</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Avg Clearance Rate</span>
+                <span class="kpi-icon">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpi-clearance">--</div>
+              <div class="kpi-sub" id="kpi-records-count">Across analyzed records</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Top Crime Category</span>
+                <span class="kpi-icon">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpi-top-category" style="font-size:1.45rem;">--</div>
+              <div class="kpi-sub" id="kpi-peak-month">Peak season: --</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">High-Risk Cities</span>
+                <span class="kpi-icon">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpi-high-risk">--</div>
+              <div class="kpi-sub" id="kpi-top-state">Highest state: --</div>
+            </div>
+          </div>
+
+          <div class="charts-two-col">
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h3>Monthly Crime Trajectory</h3>
+                  <p>Time-series incident volume across selected filters</p>
+                </div>
+                <span class="pill-badge">Time Series</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="dash-trend-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h3>Crime Category Distribution</h3>
+                  <p>Share of reported offenses by category</p>
+                </div>
+                <span class="pill-badge">Breakdown</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="dash-category-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-equal-col">
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h3>Top Hotspot Cities</h3>
+                  <p>Highest cumulative incident concentrations</p>
+                </div>
+                <button type="button" class="btn btn-ghost" style="height:32px; padding:0 12px; font-size:0.78rem;" data-nav="map">View Map</button>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="dash-city-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h3>Recent Crime Records</h3>
+                  <p>Latest entries matching current filters</p>
+                </div>
+                <button type="button" class="btn btn-ghost" style="height:32px; padding:0 12px; font-size:0.78rem;" data-nav="reports">Full Table</button>
+              </div>
+              <div class="table-scroll-wrap" style="max-height:300px;">
+                <table class="crime-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>City</th>
+                      <th>Category</th>
+                      <th>Cases</th>
+                      <th>Severity</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-recent-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: ANALYTICS -->
+        <section id="view-analytics" class="view-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2>Crime Analytics &amp; Trend Explorer</h2>
+              <p>Analyze monthly seasonality, yearly growth, and state-wise crime distribution.</p>
+            </div>
+            <div class="analytics-controls">
+              <div class="segmented-toggle" id="analytics-mode-toggle">
+                <button type="button" class="active" data-mode="monthly">Monthly Series</button>
+                <button type="button" data-mode="yearly">Yearly Comparison</button>
+                <button type="button" data-mode="seasonal">Seasonal Pattern</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h3 id="analytics-main-title">Monthly Crime &amp; Clearance Trend</h3>
+                  <p>Interactive multi-year analytical breakdown</p>
+                </div>
+                <span class="pill-badge">Trend View</span>
+              </div>
+              <div class="chart-canvas-wrap tall">
+                <canvas id="analytics-trend-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h3>State-Wise Crime Ranking</h3>
+                  <p>Relative share across filtered states</p>
+                </div>
+              </div>
+              <div id="state-ranking-list" class="state-ranking-list"></div>
+            </div>
+          </div>
+
+          <div class="charts-equal-col">
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h3>Category Volume &amp; Clearance</h3>
+                  <p>Cases across reported crime types</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="analytics-category-bar"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h3>Severity Breakdown</h3>
+                  <p>Incident distribution across severity tiers</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="analytics-severity-chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: HOTSPOT MAP -->
+        <section id="view-map" class="view-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2>Crime Hotspot Spatial Map</h2>
+              <p>Geographic clustering of high-risk cities with satellite imagery and risk scores.</p>
+            </div>
+            <div class="map-toolbar-actions">
+              <div class="segmented-toggle" id="map-layer-toggle">
+                <button type="button" class="active" data-layer="hybrid">Google Hybrid</button>
+                <button type="button" data-layer="satellite">Google Satellite</button>
+                <button type="button" data-layer="dark">Dark Street</button>
+              </div>
+              <button type="button" id="center-map-btn" class="btn btn-secondary">Center Map</button>
+            </div>
+          </div>
+
+          <div class="map-layout">
+            <div class="glass-card">
+              <div class="map-canvas-shell">
+                <div id="hotspot-map-canvas" class="hotspot-map-canvas"></div>
+                <div id="map-api-badge" class="map-api-badge">
+                  <span class="map-api-dot"></span>
+                  <span id="map-api-name">API: Google Satellite Hybrid</span>
+                </div>
+              </div>
+              <div class="map-legend">
+                <span><span class="legend-dot" style="background:#EF4444;"></span>Critical Risk (75+)</span>
+                <span><span class="legend-dot" style="background:#F59E0B;"></span>High Risk (52–74)</span>
+                <span><span class="legend-dot" style="background:#20CFAF;"></span>Medium Risk (30–51)</span>
+                <span><span class="legend-dot" style="background:#39C779;"></span>Low Risk (&lt;30)</span>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h3>Hotspot Priority Queue</h3>
+                  <p>Click any city to zoom and inspect details</p>
+                </div>
+              </div>
+              <div id="hotspot-list" class="hotspot-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: PREDICTION -->
+        <section id="view-prediction" class="view-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2>Crime Prediction Studio</h2>
+              <p>Forecast expected crime counts, risk tiers, and 6-month trajectories.</p>
+            </div>
+            <span class="pill-badge">Forecasting Engine</span>
+          </div>
+
+          <div class="prediction-layout">
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h3>Forecast Parameters</h3>
+                  <p>Configure region, timeline, and offense type</p>
+                </div>
+              </div>
+              <form id="prediction-form">
+                <div class="form-group">
+                  <label for="pred-state">State</label>
+                  <select id="pred-state" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="pred-city">City</label>
+                  <select id="pred-city" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="pred-category">Crime Category</label>
+                  <select id="pred-category" class="form-control" required></select>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                  <div class="form-group">
+                    <label for="pred-year">Target Year</label>
+                    <input id="pred-year" class="form-control" type="number" min="2020" max="2035" value="2026" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="pred-month">Target Month</label>
+                    <select id="pred-month" class="form-control" required>
+                      <option value="1">January</option>
+                      <option value="2">February</option>
+                      <option value="3">March</option>
+                      <option value="4">April</option>
+                      <option value="5">May</option>
+                      <option value="6" selected>June</option>
+                      <option value="7">July</option>
+                      <option value="8">August</option>
+                      <option value="9">September</option>
+                      <option value="10">October</option>
+                      <option value="11">November</option>
+                      <option value="12">December</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button type="submit" id="run-predict-btn" class="btn btn-primary btn-full">
+                  Generate Prediction
+                </button>
+              </form>
+
+              <div class="model-metrics-strip">
+                <div class="metric-chip">
+                  <small>R² Score</small>
+                  <strong id="ml-metric-r2">--</strong>
+                </div>
+                <div class="metric-chip">
+                  <small>MAE</small>
+                  <strong id="ml-metric-mae">--</strong>
+                </div>
+                <div class="metric-chip">
+                  <small>Accuracy</small>
+                  <strong id="ml-metric-acc">--</strong>
+                </div>
+                <div class="metric-chip">
+                  <small>Rows</small>
+                  <strong id="ml-metric-rows">--</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="prediction-result-hero">
+                <div class="pred-stat-box">
+                  <span>Expected Crime Count</span>
+                  <strong id="pred-out-count">--</strong>
+                </div>
+                <div class="pred-stat-box">
+                  <span>Predicted Risk Tier</span>
+                  <strong id="pred-out-risk">--</strong>
+                </div>
+                <div class="pred-stat-box">
+                  <span>Confidence &amp; Trend</span>
+                  <strong id="pred-out-trend">--</strong>
+                </div>
+              </div>
+
+              <div class="charts-equal-col" style="margin-bottom:18px;">
+                <div>
+                  <h4 style="margin:0 0 10px; font-size:0.94rem;">6-Month Forward Forecast</h4>
+                  <div class="chart-canvas-wrap" style="height:240px;">
+                    <canvas id="pred-forecast-chart"></canvas>
+                  </div>
+                </div>
+                <div>
+                  <h4 style="margin:0 0 10px; font-size:0.94rem;">Category Risk Outlook for City</h4>
+                  <div class="chart-canvas-wrap" style="height:240px;">
+                    <canvas id="pred-category-chart"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 style="margin:0 0 6px; font-size:0.94rem;">Action Recommendations</h4>
+                <ul id="pred-recommendations" class="recommendation-list">
+                  <li>Run a prediction to view deployment recommendations.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: NEW CRIME DATA ENTRY -->
+        <section id="view-entry" class="view-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2>New Crime Data Entry</h2>
+              <p>Add crime incidents for existing or brand-new cities and states. Updates maps, charts, and forecasts immediately.</p>
+            </div>
+            <button type="button" class="btn btn-secondary" data-nav="map">View Hotspot Map</button>
+          </div>
+
+          <div class="upload-layout">
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h3>Crime Record Form</h3>
+                  <p>Type any new city/state name or choose from existing options</p>
+                </div>
+              </div>
+              <form id="crime-entry-form">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                  <div class="form-group">
+                    <label for="entry-state">State</label>
+                    <input id="entry-state" list="entry-state-list" class="form-control" type="text" placeholder="e.g. Punjab or Maharashtra" required />
+                    <datalist id="entry-state-list"></datalist>
+                  </div>
+                  <div class="form-group">
+                    <label for="entry-city">City (Existing or New)</label>
+                    <input id="entry-city" list="entry-city-list" class="form-control" type="text" placeholder="e.g. Chandigarh or Mumbai" required />
+                    <datalist id="entry-city-list"></datalist>
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                  <div class="form-group">
+                    <label for="entry-category">Crime Category</label>
+                    <input id="entry-category" list="entry-category-list" class="form-control" type="text" placeholder="e.g. Cyber Crime" required />
+                    <datalist id="entry-category-list"></datalist>
+                  </div>
+                  <div class="form-group">
+                    <label for="entry-count">Crime Count</label>
+                    <input id="entry-count" class="form-control" type="number" min="1" max="100000" value="45" required />
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+                  <div class="form-group">
+                    <label for="entry-date">Incident Date</label>
+                    <input id="entry-date" class="form-control" type="date" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="entry-severity">Severity</label>
+                    <select id="entry-severity" class="form-control">
+                      <option value="">Auto (from count)</option>
+                      <option value="Low">Low</option>
+                      <option value="Medium">Medium</option>
+                      <option value="High">High</option>
+                      <option value="Critical">Critical</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="entry-clearance">Clearance %</label>
+                    <input id="entry-clearance" class="form-control" type="number" min="0" max="100" step="0.1" value="65" />
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+                  <div class="form-group">
+                    <label for="entry-status">Case Status</label>
+                    <select id="entry-status" class="form-control">
+                      <option value="Under Investigation">Under Investigation</option>
+                      <option value="Solved">Solved</option>
+                      <option value="Charge Sheet Filed">Charge Sheet Filed</option>
+                      <option value="Pending">Pending</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="entry-lat">Latitude (Optional)</label>
+                    <input id="entry-lat" class="form-control" type="number" step="any" placeholder="Auto-detected" />
+                  </div>
+                  <div class="form-group">
+                    <label for="entry-lon">Longitude (Optional)</label>
+                    <input id="entry-lon" class="form-control" type="number" step="any" placeholder="Auto-detected" />
+                  </div>
+                </div>
+
+                <p style="margin:0 0 14px; font-size:0.78rem; color:var(--text-muted);">
+                  Coordinates are auto-resolved for Indian cities and states if left blank, or enter exact lat/lon for precise Google Satellite pin placement.
+                </p>
+
+                <button type="submit" id="save-entry-btn" class="btn btn-primary btn-full">
+                  Save Crime Entry
+                </button>
+              </form>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h3>Latest Crime Entries</h3>
+                  <p>Most recently added records across all cities</p>
+                </div>
+              </div>
+              <div class="table-scroll-wrap" style="max-height:460px;">
+                <table class="crime-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>City / State</th>
+                      <th>Category</th>
+                      <th>Cases</th>
+                      <th>Coords</th>
+                      <th>Severity</th>
+                    </tr>
+                  </thead>
+                  <tbody id="entry-recent-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: CSV UPLOAD -->
+        <section id="view-upload" class="view-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2>CSV Dataset Upload &amp; Validation</h2>
+              <p>Import crime records into the dashboard and refresh predictive models.</p>
+            </div>
+            <a href="/api/upload/template" class="btn btn-secondary" download="crime_upload_template.csv">Download Sample CSV</a>
+          </div>
+
+          <div class="upload-layout">
+            <div class="glass-card">
+              <div id="csv-dropzone" class="dropzone-area">
+                <div class="dropzone-icon">
+                  <svg class="icon-svg" style="width:24px; height:24px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <h3>Drag &amp; Drop Crime CSV Here</h3>
+                <p>Or click to browse from your computer. Required columns: state, city, category, crime_count.</p>
+                <input id="csv-file-input" type="file" accept=".csv" class="hidden" />
+                <button type="button" id="browse-csv-btn" class="btn btn-primary">Choose CSV File</button>
+              </div>
+
+              <div class="schema-badge-list">
+                <span class="pill-badge">Required: state</span>
+                <span class="pill-badge">Required: city</span>
+                <span class="pill-badge">Required: category</span>
+                <span class="pill-badge">Required: crime_count</span>
+                <span class="pill-badge">Optional: year, month, severity, latitude, longitude</span>
+              </div>
+
+              <div id="csv-preview-box" class="hidden" style="margin-top:18px;">
+                <div class="card-header" style="margin-bottom:10px;">
+                  <h3 id="csv-preview-title">Preview</h3>
+                  <button type="button" id="confirm-upload-btn" class="btn btn-primary">Import &amp; Update Model</button>
+                </div>
+                <div class="table-scroll-wrap" style="max-height:220px;">
+                  <table class="crime-table" id="csv-preview-table"></table>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h3>Import Audit Logs</h3>
+                  <p>Recent dataset uploads and row counts</p>
+                </div>
+              </div>
+              <div class="table-scroll-wrap">
+                <table class="crime-table">
+                  <thead>
+                    <tr>
+                      <th>File</th>
+                      <th>User</th>
+                      <th>Rows</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="upload-logs-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: REPORTS & EXPORT -->
+        <section id="view-reports" class="view-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2>Crime Intelligence Reports &amp; Export</h2>
+              <p>Inspect filtered records, review summary metrics, and export CSV, JSON, or printable briefs.</p>
+            </div>
+            <div class="export-btn-group no-print">
+              <button type="button" id="export-csv-btn" class="btn btn-secondary">Export CSV</button>
+              <button type="button" id="export-json-btn" class="btn btn-secondary">Export JSON</button>
+              <button type="button" id="export-print-btn" class="btn btn-primary">Print / Save PDF</button>
+            </div>
+          </div>
+
+          <div class="report-summary-strip">
+            <div class="report-mini-box">
+              <span>Filtered Total Cases</span>
+              <strong id="rep-total-cases">--</strong>
+            </div>
+            <div class="report-mini-box">
+              <span>Matching Records</span>
+              <strong id="rep-total-rows">--</strong>
+            </div>
+            <div class="report-mini-box">
+              <span>Avg Clearance</span>
+              <strong id="rep-clearance">--</strong>
+            </div>
+            <div class="report-mini-box">
+              <span>Dominant Category</span>
+              <strong id="rep-top-cat">--</strong>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="table-scroll-wrap">
+              <table class="crime-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>State</th>
+                    <th>City</th>
+                    <th>Category</th>
+                    <th>Cases</th>
+                    <th>Severity</th>
+                    <th>Clearance %</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-tbody"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar no-print">
+              <span id="reports-page-info">Showing page 1</span>
+              <div style="display:flex; gap:8px;">
+                <button type="button" id="rep-prev-btn" class="btn btn-ghost" style="height:34px; padding:0 12px;">Prev</button>
+                <button type="button" id="rep-next-btn" class="btn btn-ghost" style="height:34px; padding:0 12px;">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="app-footer no-print">
+      <div>
+        <strong>AEGIS CrimeViz</strong> · Smart Crime Data Visualization Dashboard
+      </div>
+      <div class="footer-badges">
+        <span class="footer-chip">Crime Analytics</span>
+        <span class="footer-chip">Hotspot Mapping</span>
+        <span class="footer-chip">Predictive Modeling</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/validation.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/filters.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/export.js"></script>
+  <script src="/js/login.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/analytics.js"></script>
+  <script src="/js/map.js"></script>
+  <script src="/js/prediction.js"></script>
+  <script src="/js/upload.js"></script>
+  <script src="/js/reports.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

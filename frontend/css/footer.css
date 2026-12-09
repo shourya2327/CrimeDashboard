@@ -1,0 +1,33 @@
+.app-footer {
+  margin-left: var(--sidebar-width);
+  padding: 14px 28px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-sidebar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  transition: margin-left var(--transition);
+}
+
+body.sidebar-collapsed .app-footer {
+  margin-left: var(--sidebar-collapsed);
+}
+
+.footer-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.footer-chip {
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.73rem;
+}
