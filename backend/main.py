@@ -1,6 +1,5 @@
 import io
 import os
-from contextlib import asynccontextmanager
 from datetime import date
 from typing import Optional
 
@@ -21,11 +20,11 @@ from backend.database import (
     create_token,
     create_user,
     decode_token,
+    ensure_db_initialized,
     get_filter_options,
     get_prediction_logs,
     get_upload_logs,
     get_user_by_email,
-    init_db,
     insert_crime_records,
     load_crime_dataframe,
     log_prediction,
@@ -100,20 +99,10 @@ def resolve_coordinates(state: str, city: str, lat: Optional[float], lon: Option
     return 22.9734, 78.6569
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    global ACTIVE_DB_MODE
-    ACTIVE_DB_MODE = init_db()
-    df = load_crime_dataframe()
-    ml_service.train(df)
-    yield
-
-
 app = FastAPI(
     title="Smart Crime Data Visualization Dashboard API",
     version="1.0.0",
-    description="NCRB-inspired Crime Analytics, Hotspot Mapping, and Scikit-learn Prediction Backend",
-    lifespan=lifespan,
+    description="NCRB-inspired Crime Analytics, Hotspot Mapping, and Prediction Backend",
 )
 
 app.add_middleware(
@@ -169,10 +158,11 @@ def get_optional_user(authorization: Optional[str] = Header(default=None)):
 
 @app.get("/api/health")
 def health_check():
+    mode = ensure_db_initialized()
     df = load_crime_dataframe()
     return {
         "status": "ok",
-        "db_mode": ACTIVE_DB_MODE,
+        "db_mode": mode,
         "total_rows": len(df),
         "ml_metrics": ml_service.metrics,
     }
@@ -544,4 +534,7 @@ if os.path.isdir(os.path.join(FRONTEND_DIR, "js")):
 
 @app.get("/")
 def serve_index():
-    return FileResponse(os.path.join(FRONTEND_DIR, "index.html"))
+    index_path = os.path.join(FRONTEND_DIR, "index.html")
+    if not os.path.exists(index_path):
+        raise HTTPException(status_code=500, detail=f"Frontend index.html not found at {index_path}")
+    return FileResponse(index_path)

@@ -5,6 +5,7 @@ import json
 import os
 import sqlite3
 import tempfile
+import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -14,11 +15,27 @@ from backend.seed_data import generate_dataset
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_CSV_PATH = os.path.join(BASE_DIR, "data", "ncrb_india_crime_dataset.csv")
-if os.environ.get("VERCEL"):
-    SQLITE_DB_PATH = os.path.join(tempfile.gettempdir(), "smart_crime.db")
-else:
-    SQLITE_DB_PATH = os.path.join(BASE_DIR, "data", "smart_crime.db")
+
+
+def _resolve_sqlite_path() -> str:
+    if os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"):
+        return os.path.join(tempfile.gettempdir(), "smart_crime.db")
+    data_dir = os.path.join(BASE_DIR, "data")
+    try:
+        os.makedirs(data_dir, exist_ok=True)
+        test_file = os.path.join(data_dir, ".write_test")
+        with open(test_file, "w") as fh:
+            fh.write("ok")
+        os.remove(test_file)
+        return os.path.join(data_dir, "smart_crime.db")
+    except OSError:
+        return os.path.join(tempfile.gettempdir(), "smart_crime.db")
+
+
+SQLITE_DB_PATH = _resolve_sqlite_path()
 SECRET_KEY = os.environ.get("APP_SECRET_KEY", "smart-crime-violet-obsidian-2026-secret")
+_DB_INIT_LOCK = threading.Lock()
+_DB_INITIALIZED = False
 
 
 def get_db_mode() -> str:
@@ -77,7 +94,7 @@ def _get_mysql_connection():
     )
 
 
-def get_connection() -> Tuple[Any, str]:
+def _raw_connection() -> Tuple[Any, str]:
     mode = get_db_mode()
     if mode == "mysql":
         try:
@@ -85,14 +102,32 @@ def get_connection() -> Tuple[Any, str]:
         except Exception:
             pass
     os.makedirs(os.path.dirname(SQLITE_DB_PATH), exist_ok=True)
-    conn = sqlite3.connect(SQLITE_DB_PATH)
+    conn = sqlite3.connect(SQLITE_DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn, "sqlite"
 
 
+def ensure_db_initialized() -> str:
+    global _DB_INITIALIZED
+    if _DB_INITIALIZED:
+        return get_db_mode()
+    with _DB_INIT_LOCK:
+        if _DB_INITIALIZED:
+            return get_db_mode()
+        mode = init_db()
+        _DB_INITIALIZED = True
+        return mode
+
+
+def get_connection() -> Tuple[Any, str]:
+    ensure_db_initialized()
+    return _raw_connection()
+
+
 def init_db() -> str:
     """Create tables if missing, seed demo users and NCRB-style crime dataset."""
-    conn, active_mode = get_connection()
+    global _DB_INITIALIZED
+    conn, active_mode = _raw_connection()
     cur = conn.cursor()
 
     if active_mode == "sqlite":
@@ -174,35 +209,51 @@ def init_db() -> str:
     cur.execute("SELECT COUNT(*) FROM crime_records")
     record_count = cur.fetchone()[0]
     if record_count == 0:
-        if not os.path.exists(DATA_CSV_PATH):
-            df = generate_dataset(DATA_CSV_PATH)
-        else:
+        if os.path.exists(DATA_CSV_PATH):
             df = pd.read_csv(DATA_CSV_PATH)
+        else:
+            fallback_csv = os.path.join(tempfile.gettempdir(), "ncrb_india_crime_dataset.csv")
+            df = generate_dataset(fallback_csv)
         _bulk_insert_df(cur, df, placeholder)
 
     conn.commit()
     cur.close()
     conn.close()
+    _DB_INITIALIZED = True
     return active_mode
 
 
 def _bulk_insert_df(cur: Any, df: pd.DataFrame, placeholder: str) -> int:
+    cols = [
+        "incident_date",
+        "year",
+        "month",
+        "state",
+        "city",
+        "latitude",
+        "longitude",
+        "category",
+        "crime_count",
+        "severity",
+        "clearance_rate",
+        "status",
+    ]
     rows = [
         (
-            str(r["incident_date"]),
-            int(r["year"]),
-            int(r["month"]),
-            str(r["state"]),
-            str(r["city"]),
-            float(r["latitude"]),
-            float(r["longitude"]),
-            str(r["category"]),
-            int(r["crime_count"]),
-            str(r["severity"]),
-            float(r["clearance_rate"]),
-            str(r["status"]),
+            str(r[0]),
+            int(r[1]),
+            int(r[2]),
+            str(r[3]),
+            str(r[4]),
+            float(r[5]),
+            float(r[6]),
+            str(r[7]),
+            int(r[8]),
+            str(r[9]),
+            float(r[10]),
+            str(r[11]),
         )
-        for _, r in df.iterrows()
+        for r in df[cols].itertuples(index=False, name=None)
     ]
     cur.executemany(
         f"""
