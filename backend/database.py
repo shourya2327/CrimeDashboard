@@ -4,6 +4,7 @@ import hmac
 import json
 import os
 import sqlite3
+import tempfile
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -13,7 +14,10 @@ from backend.seed_data import generate_dataset
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_CSV_PATH = os.path.join(BASE_DIR, "data", "ncrb_india_crime_dataset.csv")
-SQLITE_DB_PATH = os.path.join(BASE_DIR, "data", "smart_crime.db")
+if os.environ.get("VERCEL"):
+    SQLITE_DB_PATH = os.path.join(tempfile.gettempdir(), "smart_crime.db")
+else:
+    SQLITE_DB_PATH = os.path.join(BASE_DIR, "data", "smart_crime.db")
 SECRET_KEY = os.environ.get("APP_SECRET_KEY", "smart-crime-violet-obsidian-2026-secret")
 
 

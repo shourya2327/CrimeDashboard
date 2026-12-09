@@ -79,11 +79,11 @@ class CrimeMLService:
 
         self.reg_pipeline = Pipeline([
             ("prep", preprocessor_reg),
-            ("model", RandomForestRegressor(n_estimators=120, max_depth=14, random_state=42, n_jobs=-1)),
+            ("model", RandomForestRegressor(n_estimators=120, max_depth=14, random_state=42, n_jobs=1)),
         ])
         self.clf_pipeline = Pipeline([
             ("prep", preprocessor_clf),
-            ("model", RandomForestClassifier(n_estimators=120, max_depth=14, random_state=42, n_jobs=-1)),
+            ("model", RandomForestClassifier(n_estimators=120, max_depth=14, random_state=42, n_jobs=1)),
         ])
 
         X_train, X_test, yr_train, yr_test, yc_train, yc_test = train_test_split(
